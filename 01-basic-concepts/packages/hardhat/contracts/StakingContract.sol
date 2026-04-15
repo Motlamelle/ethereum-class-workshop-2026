@@ -119,7 +119,8 @@ contract StakingContract {
     /**
      * Function that allows users to store Ether in the smart contract
      */
-    function addUser(string memory _name, uint8 _age, Ethnicity ethnicity) public {
+    function addUser(string memory _name, uint8 _age, Ethnicity ethnicity) public payable {
+
         // TODO: make sure the function can receive ether
         // TODO: use require to check if the user sent ether in the calling transaction
         // TODO: use require to check if user already exists or not
@@ -128,6 +129,9 @@ contract StakingContract {
         // TODO: store the user in the users key value mapping
         // TODO: store the user address in the userAddresses array
         // TODO: emit the UserAdded log
+
+
+
     }
 
     // Return many
@@ -141,33 +145,51 @@ contract StakingContract {
      */
     function withdraw() external lock {
         // TODO: get the amount to be withdrawn
+        User memory user = users[msg.sender];
+
         // TODO: use require to check if the user has any money to withdraw
+        require(user.balance > 0, "No balance to withdraw");
+
         // TODO: uncomment below to view print log messages during testing
-        // string memory name = users[msg.sender].name;
-        // console.log(string.concat(name, ' <-> withdrawing '));
+        string memory name = users[msg.sender].name;
+        console.log(string.concat(name, ' <-> withdrawing '));
+
         // TODO: use the call function on an address object to send Ether to the user
+        (bool sent,) = msg.sender.call{value: user.balance}("");
+
         // TODO: uncomment below to log if withdrawal fails
-        // console.log(success ? "withdrawal successful": "withdrawal failed");
+
+        console.log(sent ? "withdrawal successful": "withdrawal failed");
+
         // TODO: use require to check if the transfer was successful
+        require(sent, "Transfer failed");
         // TODO: uncomment to call the _delete function
-        // _delete(msg.sender);
+
+        _delete(msg.sender);
+
     }
 
     /**
      * Function that deletes the user record from users and userAddresses after withdrawal
      */
     function _delete(address userAddress) internal {
+
         // TODO: uncomment this to check for user existence
         // NOTE: We could have used require, but we can't illustrate the attack because the sm logic would fail after the first recursive withdrawal
-        // if (!users[userAddress].exists){
-        //     return;
-        // }
+         if (!users[userAddress].exists){
+            return;
+         }
         // TODO: get the user object into memory
+        User memory user = users[userAddress];
         // TODO: delete the user from the users mapping
+        delete users[userAddress];
         // TODO: delete the user from users and from the userAddresses array
         // NOTE: first re-locate the address in the last position to the position we are deleting
+        address lastUserAddress = userAddresses[userAddresses.length - 1];
+        userAddresses[user.index] = lastUserAddress;
         // NOTE: second edit the re-located user object's index
         // TODO: use pop() to remove the last element of the userAddresses array
+        userAddresses.pop();
     }
 
     // Internal function

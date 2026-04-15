@@ -120,7 +120,8 @@ contract StakingContract {
         users[msg.sender] = user;
         userAddresses.push(msg.sender);
 
-        emit UserAdded(msg.sender, _name, _age, msg.value);
+        // generate receipts for
+        emit UserAdded(msg.sender, _name, _age, msg.value);  
     }
 
     // Return many
